@@ -29,6 +29,10 @@
 #include <utility>
 #include <vector>
 
+#ifdef DEAL_II_WITH_PETSC
+#  include <petscmat.h> // Do not convert for module purposes
+#endif
+
 #ifdef DEAL_II_WITH_UMFPACK
 #  include <umfpack.h>
 #endif
