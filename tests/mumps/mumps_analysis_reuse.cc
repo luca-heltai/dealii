@@ -71,6 +71,8 @@ serial_test()
   }
   AssertThrow(solver.get_infog()[0] == 0, ExcInternalError());
   AssertThrow(solver.get_infog()[15] >= 0, ExcInternalError());
+  solver.get_cntl()[0] = 0.1; // CNTL(1): numerical pivot threshold.
+  AssertThrow(solver.get_cntl()[0] == 0.1, ExcInternalError());
   solver.get_icntl()[22] = 32; // ICNTL(23): memory limit in megabytes.
   expect_exception([&]() { solver.vmult(solution, rhs); });
   expect_exception([&]() { solver.Tvmult(solution, rhs); });

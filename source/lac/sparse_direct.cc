@@ -1715,6 +1715,14 @@ SparseDirectMUMPS::get_icntl()
 
 
 
+double *
+SparseDirectMUMPS::get_cntl()
+{
+  return id.cntl;
+}
+
+
+
 const types::mumps_index *
 SparseDirectMUMPS::get_infog() const
 {

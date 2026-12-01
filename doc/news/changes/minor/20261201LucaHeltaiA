@@ -1,0 +1,5 @@
+New: SparseDirectMUMPS exposes MUMPS' real control array through get_cntl(),
+allowing applications to configure parameters such as CNTL(1), the numerical
+pivot threshold.
+<br>
+(Luca Heltai, 2026/12/01)

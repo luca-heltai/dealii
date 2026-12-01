@@ -674,6 +674,16 @@ public:
   get_icntl();
 
   /**
+   * Return the CNTL real control array from MUMPS.
+   *
+   * Its entries use zero-based C++ indexing; the MUMPS documentation uses
+   * one-based indices. The pointer refers to storage owned by this object and
+   * remains valid for the lifetime of this object.
+   */
+  double *
+  get_cntl();
+
+  /**
    * Return the read-only INFOG integer array from MUMPS. Its entries use
    * zero-based C++ indexing and the integer type of the MUMPS installation.
    * MUMPS documents their meaning using one-based indices. The global
