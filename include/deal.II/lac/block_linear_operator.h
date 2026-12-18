@@ -19,6 +19,8 @@
 
 #include <deal.II/lac/linear_operator.h>
 
+#include <memory>
+
 
 DEAL_II_NAMESPACE_OPEN
 
@@ -354,10 +356,24 @@ namespace internal
     template <typename Range, typename Domain, typename BlockPayload>
     inline void
     populate_linear_operator_functions(
-      dealii::BlockLinearOperator<Range, Domain, BlockPayload> &op)
+      dealii::BlockLinearOperator<Range, Domain, BlockPayload> &result)
     {
-      op.reinit_range_vector = [=](Range &v, bool omit_zeroing_entries) {
-        const unsigned int m = op.n_block_rows();
+      struct BlockAccess
+      {
+        decltype(result.n_block_rows) n_block_rows;
+        decltype(result.n_block_cols) n_block_cols;
+        decltype(result.block)        block;
+      };
+
+      // The factory can copy the operator on return. Keep the accessors alive
+      // independently of the object receiving these callbacks.
+      const auto blocks = std::make_shared<const BlockAccess>(
+        BlockAccess{result.n_block_rows, result.n_block_cols, result.block});
+
+      result.reinit_range_vector = [blocks](Range &v,
+                                            bool   omit_zeroing_entries) {
+        const auto        &op = *blocks;
+        const unsigned int m  = op.n_block_rows();
 
         // Reinitialize the block vector to m blocks:
         v.reinit(m);
@@ -369,8 +385,10 @@ namespace internal
         v.collect_sizes();
       };
 
-      op.reinit_domain_vector = [=](Domain &v, bool omit_zeroing_entries) {
-        const unsigned int n = op.n_block_cols();
+      result.reinit_domain_vector = [blocks](Domain &v,
+                                             bool    omit_zeroing_entries) {
+        const auto        &op = *blocks;
+        const unsigned int n  = op.n_block_cols();
 
         // Reinitialize the block vector to n blocks:
         v.reinit(n);
@@ -382,9 +400,10 @@ namespace internal
         v.collect_sizes();
       };
 
-      op.vmult = [&op](Range &v, const Domain &u) {
-        const unsigned int m = op.n_block_rows();
-        const unsigned int n = op.n_block_cols();
+      result.vmult = [blocks](Range &v, const Domain &u) {
+        const auto        &op = *blocks;
+        const unsigned int m  = op.n_block_rows();
+        const unsigned int n  = op.n_block_cols();
         Assert(v.n_blocks() == m, ExcDimensionMismatch(v.n_blocks(), m));
         Assert(u.n_blocks() == n, ExcDimensionMismatch(u.n_blocks(), n));
 
@@ -417,9 +436,10 @@ namespace internal
           }
       };
 
-      op.vmult_add = [&op](Range &v, const Domain &u) {
-        const unsigned int m = op.n_block_rows();
-        const unsigned int n = op.n_block_cols();
+      result.vmult_add = [blocks](Range &v, const Domain &u) {
+        const auto        &op = *blocks;
+        const unsigned int m  = op.n_block_rows();
+        const unsigned int n  = op.n_block_cols();
         Assert(v.n_blocks() == m, ExcDimensionMismatch(v.n_blocks(), m));
         Assert(u.n_blocks() == n, ExcDimensionMismatch(u.n_blocks(), n));
 
@@ -449,9 +469,10 @@ namespace internal
           }
       };
 
-      op.Tvmult = [&op](Domain &v, const Range &u) {
-        const unsigned int n = op.n_block_cols();
-        const unsigned int m = op.n_block_rows();
+      result.Tvmult = [blocks](Domain &v, const Range &u) {
+        const auto        &op = *blocks;
+        const unsigned int n  = op.n_block_cols();
+        const unsigned int m  = op.n_block_rows();
         Assert(v.n_blocks() == n, ExcDimensionMismatch(v.n_blocks(), n));
         Assert(u.n_blocks() == m, ExcDimensionMismatch(u.n_blocks(), m));
 
@@ -484,9 +505,10 @@ namespace internal
           }
       };
 
-      op.Tvmult_add = [&op](Domain &v, const Range &u) {
-        const unsigned int n = op.n_block_cols();
-        const unsigned int m = op.n_block_rows();
+      result.Tvmult_add = [blocks](Domain &v, const Range &u) {
+        const auto        &op = *blocks;
+        const unsigned int n  = op.n_block_cols();
+        const unsigned int m  = op.n_block_rows();
         Assert(v.n_blocks() == n, ExcDimensionMismatch(v.n_blocks(), n));
         Assert(u.n_blocks() == m, ExcDimensionMismatch(u.n_blocks(), m));
 

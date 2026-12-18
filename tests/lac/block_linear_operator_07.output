@@ -1,0 +1,4 @@
+DEAL::vmult: 4.00000 6.00000
+DEAL::vmult_add: 8.00000 12.0000
+DEAL::Tvmult: 5.00000 4.00000
+DEAL::Tvmult_add: 10.0000 8.00000

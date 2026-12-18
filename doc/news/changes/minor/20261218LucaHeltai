@@ -1,0 +1,4 @@
+Fixed: Copies of a BlockLinearOperator retain their multiplication callbacks
+after the original operator is reassigned or destroyed.
+<br>
+(Luca Heltai, 2026/12/18)
